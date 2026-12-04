@@ -327,6 +327,48 @@ test("audit digest is stable across repeated calculation", () => {
   assert.equal(auditDigest(manifest), auditDigest(manifest));
 });
 
+function gerberPoint(x, y) {
+  return `X${Math.round(x * 1000000)}Y${Math.round(y * 1000000)}`;
+}
+
+function parseGerberFlashes(text) {
+  const apertures = new Map();
+  const flashes = [];
+  let polarity = "D";
+  let selected = null;
+  for (const line of text.split("\n")) {
+    const aperture = line.match(/^%ADD(\d+)([RC]),(.+)\*%$/);
+    if (aperture) {
+      const code = Number(aperture[1]);
+      if (aperture[2] === "C") {
+        apertures.set(code, { shape: "circle", diameterMm: Number(aperture[3]) });
+      } else {
+        const [widthMm, heightMm] = aperture[3].split("X").map(Number);
+        apertures.set(code, { shape: "rect", widthMm, heightMm });
+      }
+      continue;
+    }
+    if (line.startsWith("%LPC*%")) {
+      polarity = "C";
+      continue;
+    }
+    if (line.startsWith("%LPD*%")) {
+      polarity = "D";
+      continue;
+    }
+    const selection = line.match(/^D(\d+)\*$/);
+    if (selection) {
+      selected = Number(selection[1]);
+      continue;
+    }
+    const flash = line.match(/^(X-?\d+Y-?\d+)D03\*$/);
+    if (flash) {
+      flashes.push({ point: flash[1], polarity, apertureCode: selected, aperture: apertures.get(selected) });
+    }
+  }
+  return flashes;
+}
+
 const expectedGerbers = [
   "solarpulse-node-F_Cu.gtl",
   "solarpulse-node-B_Cu.gbl",
@@ -392,6 +434,26 @@ test("front copper contains flashed pads and drawn tracks", () => {
 test("back copper contains supercapacitor pad flashes", () => {
   const text = readFileSync(join(root, "hardware/gerbers/solarpulse-node-B_Cu.gbl"), "utf8");
   assert.ok((text.match(/D03\*/g) || []).length >= 2);
+});
+
+test("every via has copper on both layers and non ground vias clear the pour", () => {
+  for (const name of ["solarpulse-node-F_Cu.gtl", "solarpulse-node-B_Cu.gbl"]) {
+    const flashes = parseGerberFlashes(readFileSync(join(root, "hardware/gerbers", name), "utf8"));
+    for (const via of pcb.vias) {
+      const point = gerberPoint(via.x, via.y);
+      const atVia = flashes.filter((flash) => flash.point === point);
+      assert.ok(
+        atVia.some((flash) => flash.polarity === "D" && flash.aperture?.shape === "circle" && Math.abs(flash.aperture.diameterMm - via.diameterMm) < 0.001),
+        `${name} must flash the ${via.net} via copper diameter at ${point}`,
+      );
+      if (via.net !== "GND") {
+        assert.ok(
+          atVia.some((flash) => flash.polarity === "C" && flash.aperture?.shape === "circle" && flash.aperture.diameterMm >= via.diameterMm + 0.49),
+          `${name} must clear the ground pour around the non-GND ${via.net} via`,
+        );
+      }
+    }
+  }
 });
 
 test("edge cuts draws the 38 mm by 28 mm outline", () => {

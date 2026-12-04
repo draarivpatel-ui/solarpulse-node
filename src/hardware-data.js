@@ -184,7 +184,7 @@ export const HARDWARE_DATA = {
     }
   ],
   "manifest": {
-    "auditDigestSha256": "329cac0a764550e191930eb4cffabcbe085a02882cbf2486f37ca91f4aade328",
+    "auditDigestSha256": "cb9e775ba6cc61508a5cac9a3929975fe9fa8bba4d29ecd68ebea0d488fca2d3",
     "auditSubject": {
       "bomRows": "14",
       "bomTotalUsd": "16.38",
@@ -194,10 +194,10 @@ export const HARDWARE_DATA = {
       "hashes": {
         "firmware/solarpulse_attiny412.ino": "107a1738a9187abe1a3e6b0021efc30af9fffcca8d629772e4540467e37a45cb",
         "hardware/bom.csv": "a188de0f4bd13991cffab0377931dfa1affe38558cfe3be433949a22a4c6b004",
-        "hardware/gerbers/solarpulse-node-B_Cu.gbl": "fd84c59056ac5b7afb63cc96b79dfe12c1c670daca54ed57c2623b54898b8493",
+        "hardware/gerbers/solarpulse-node-B_Cu.gbl": "877f137c68268513772fc1d51b71361dc79ebacaee48cb9f1bff14c288d44db1",
         "hardware/gerbers/solarpulse-node-B_Mask.gtb": "08418dac1ce6f4e32545523209d308e7c2cf37de4e86b4bc5bcc978fd092c860",
         "hardware/gerbers/solarpulse-node-Edge_Cuts.gm1": "757eb7dc1dd7322bac56a8f1c3a9c2dd9f98e84769ca65ee7bd1ef025dcf17a5",
-        "hardware/gerbers/solarpulse-node-F_Cu.gtl": "29851150e5a8944fbba87480f2eeb9ba2c5ce116a5892ca16247003ba8d94a68",
+        "hardware/gerbers/solarpulse-node-F_Cu.gtl": "ad8344984805023f5a7d1add92ba1800f0e165ac4d79bc4956f7f0934009065d",
         "hardware/gerbers/solarpulse-node-F_Mask.gts": "8ae0847fa13d7550305062f2158d5922150570d627a39e9317497e319d4acc16",
         "hardware/gerbers/solarpulse-node-F_SilkS.gto": "2fac706acd888652be526571c66dbb95735b51ef939bcf0cbcc5db492eca6a83",
         "hardware/gerbers/solarpulse-node-drill.drl": "7b152f0882723fe01223606f2ad08a1f10b4288751f26dc58da120e551c32ce3",
@@ -208,10 +208,10 @@ export const HARDWARE_DATA = {
     "fabricationFiles": {
       "firmware/solarpulse_attiny412.ino": "107a1738a9187abe1a3e6b0021efc30af9fffcca8d629772e4540467e37a45cb",
       "hardware/bom.csv": "a188de0f4bd13991cffab0377931dfa1affe38558cfe3be433949a22a4c6b004",
-      "hardware/gerbers/solarpulse-node-B_Cu.gbl": "fd84c59056ac5b7afb63cc96b79dfe12c1c670daca54ed57c2623b54898b8493",
+      "hardware/gerbers/solarpulse-node-B_Cu.gbl": "877f137c68268513772fc1d51b71361dc79ebacaee48cb9f1bff14c288d44db1",
       "hardware/gerbers/solarpulse-node-B_Mask.gtb": "08418dac1ce6f4e32545523209d308e7c2cf37de4e86b4bc5bcc978fd092c860",
       "hardware/gerbers/solarpulse-node-Edge_Cuts.gm1": "757eb7dc1dd7322bac56a8f1c3a9c2dd9f98e84769ca65ee7bd1ef025dcf17a5",
-      "hardware/gerbers/solarpulse-node-F_Cu.gtl": "29851150e5a8944fbba87480f2eeb9ba2c5ce116a5892ca16247003ba8d94a68",
+      "hardware/gerbers/solarpulse-node-F_Cu.gtl": "ad8344984805023f5a7d1add92ba1800f0e165ac4d79bc4956f7f0934009065d",
       "hardware/gerbers/solarpulse-node-F_Mask.gts": "8ae0847fa13d7550305062f2158d5922150570d627a39e9317497e319d4acc16",
       "hardware/gerbers/solarpulse-node-F_SilkS.gto": "2fac706acd888652be526571c66dbb95735b51ef939bcf0cbcc5db492eca6a83",
       "hardware/gerbers/solarpulse-node-drill.drl": "7b152f0882723fe01223606f2ad08a1f10b4288751f26dc58da120e551c32ce3",

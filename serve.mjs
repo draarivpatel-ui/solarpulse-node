@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL(".", import.meta.url)));
@@ -27,11 +27,18 @@ const mimeTypes = new Map([
 const csp = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; manifest-src 'none'; worker-src 'none'";
 
 function resolveRequestPath(url) {
-  const pathname = decodeURIComponent(new URL(url, "http://local.invalid").pathname);
-  const clean = normalize(pathname).replace(/^([/\\])+/, "");
-  const target = resolve(join(root, clean || "index.html"));
-  if (!target.startsWith(root)) return null;
-  return target;
+  const rawTarget = typeof url === "string" ? url : "/";
+  const rawPath = rawTarget.split(/[?#]/, 1)[0] || "/";
+  let pathname;
+  try {
+    pathname = decodeURIComponent(rawPath);
+  } catch (error) {
+    return { status: 400, target: null };
+  }
+  if (pathname === "/") pathname = "/index.html";
+  const target = resolve(root, `.${pathname}`);
+  if (target !== root && !target.startsWith(root + sep)) return { status: 403, target: null };
+  return { status: 0, target };
 }
 
 const server = createServer(async (request, response) => {
@@ -40,16 +47,16 @@ const server = createServer(async (request, response) => {
     response.end("method not allowed\n");
     return;
   }
-  const target = resolveRequestPath(request.url || "/");
-  if (!target) {
-    response.writeHead(403, { "content-type": "text/plain; charset=utf-8", "content-security-policy": csp });
-    response.end("forbidden\n");
+  const resolved = resolveRequestPath(request.url || "/");
+  if (!resolved.target) {
+    response.writeHead(resolved.status, { "content-type": "text/plain; charset=utf-8", "content-security-policy": csp });
+    response.end(resolved.status === 400 ? "bad request\n" : "forbidden\n");
     return;
   }
   try {
-    const body = await readFile(target);
+    const body = await readFile(resolved.target);
     response.writeHead(200, {
-      "content-type": mimeTypes.get(extname(target)) || "application/octet-stream",
+      "content-type": mimeTypes.get(extname(resolved.target)) || "application/octet-stream",
       "content-security-policy": csp,
       "cross-origin-resource-policy": "same-origin",
       "x-content-type-options": "nosniff",

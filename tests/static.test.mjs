@@ -207,6 +207,13 @@ test("css has no imports or remote urls", () => {
 
 test("css includes visible focus styling", () => {
   assert.ok(css.includes(":focus-visible"));
+  assert.ok(css.includes("outline: 3px solid var(--accent-strong)"));
+});
+
+test("interactive controls keep a 44px touch floor", () => {
+  assert.ok(/button,\n\.secondary-action \{[\s\S]*?min-height: 44px;/.test(css));
+  assert.ok(/select \{[\s\S]*?min-height: 44px;/.test(css));
+  assert.ok(/input\[type="range"\] \{[\s\S]*?min-height: 44px;/.test(css));
 });
 
 test("css includes responsive small screen rules", () => {
@@ -265,7 +272,7 @@ test("server rejects non get and head methods", () => {
 });
 
 test("server prevents path traversal outside root", () => {
-  assert.ok(serve.includes("target.startsWith(root)"));
+  assert.ok(serve.includes("target.startsWith(root + sep)"));
 });
 
 test("server uses zero dependencies beyond node builtins", () => {

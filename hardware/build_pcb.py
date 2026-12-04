@@ -505,6 +505,17 @@ def gerber_layer(name, pcb, layer, mask=False):
                 lines.append(f"%ADD{next_code}C,{fmt_mm(clear_width)}*%")
                 aperture_map[("track", clear_width)] = next_code
                 next_code += 1
+        via_diameters = set()
+        for via in pcb["vias"]:
+            via_diameters.add(round(via["diameterMm"], 3))
+            if via["net"] != "GND":
+                via_diameters.add(round(via["diameterMm"] + 0.5, 3))
+        for diameter in sorted(via_diameters):
+            key = ("circle", diameter)
+            if key not in aperture_map:
+                lines.append(f"%ADD{next_code}C,{fmt_mm(diameter)}*%")
+                aperture_map[key] = next_code
+                next_code += 1
     lines.append("G01*")
     if not mask:
         # Ground pour: fill the inset board area, cut clearance around non-GND
@@ -544,6 +555,12 @@ def gerber_layer(name, pcb, layer, mask=False):
             for x, y in track["points"]:
                 lines.append(gerber_point(x, y) + ("D02*" if first else "D01*"))
                 first = False
+        for via in pcb["vias"]:
+            if via["net"] == "GND":
+                continue
+            key = ("circle", round(via["diameterMm"] + 0.5, 3))
+            lines.append(f"D{aperture_map[key]:02d}*")
+            lines.append(gerber_point(via["x"], via["y"]) + "D03*")
         lines.append("%LPD*%")
     for pad in pads:
         if pad["shape"] == "rect":
@@ -553,6 +570,10 @@ def gerber_layer(name, pcb, layer, mask=False):
         lines.append(f"D{aperture_map[key]:02d}*")
         lines.append(gerber_point(pad["x"], pad["y"]) + "D03*")
     if not mask:
+        for via in pcb["vias"]:
+            key = ("circle", round(via["diameterMm"], 3))
+            lines.append(f"D{aperture_map[key]:02d}*")
+            lines.append(gerber_point(via["x"], via["y"]) + "D03*")
         for track in pcb["tracks"]:
             if track["layer"] != layer:
                 continue

@@ -119,6 +119,7 @@ h2 {
 
 button,
 .secondary-action {
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0.78rem 1rem;
@@ -132,12 +133,19 @@ button,
 }
 
 button:hover,
-.secondary-action:hover,
-button:focus-visible,
-.secondary-action:focus-visible {
+.secondary-action:hover {
   border-color: var(--accent);
   transform: translateY(-1px);
-  outline: none;
+}
+
+button:focus-visible,
+.secondary-action:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
 }
 
 .primary-action {
@@ -281,10 +289,12 @@ textarea {
 }
 
 select {
+  min-height: 44px;
   padding: 0.55rem 0.65rem;
 }
 
 input[type="range"] {
+  min-height: 44px;
   accent-color: var(--accent);
 }
 
