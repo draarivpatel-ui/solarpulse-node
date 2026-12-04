@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; manifest-src 'none'; worker-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'">
   <meta name="color-scheme" content="light dark">
   <title>SolarPulse Node open hardware workbench</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http%3A//www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d6b57'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23f4c95d'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
   <header class="hero">
-    <p class="eyebrow">Open hardware energy harvesting workbench</p>
     <h1>SolarPulse Node</h1>
     <p class="lede">
       A 38 mm x 28 mm two layer solar harvesting sensor node design for the Tindie x PCBWay Open Hardware Contest.
@@ -65,7 +65,6 @@
   <main>
     <section id="bench" class="panel controls-panel" aria-labelledby="bench-title">
       <div class="section-heading">
-        <p class="eyebrow">interactive offline physics</p>
         <h2 id="bench-title">Power budget and MPPT bench</h2>
         <p>
           The model uses capacitor energy E = 0.5 C V^2, irradiance dependent direct coupled harvest,
@@ -111,7 +110,6 @@
 
     <section class="panel" aria-labelledby="chart-title">
       <div class="section-heading">
-        <p class="eyebrow">seven day energy balance</p>
         <h2 id="chart-title">Capacitor voltage and cumulative energy chart</h2>
         <p id="chart-summary">Run the simulation to populate the chart.</p>
       </div>
@@ -120,7 +118,6 @@
 
     <section class="panel" aria-labelledby="pcb-title">
       <div class="section-heading">
-        <p class="eyebrow">fabrication geometry</p>
         <h2 id="pcb-title">Interactive PCB pad and net viewer</h2>
         <p>
           Inspect the deterministic 38 mm x 28 mm board model. Select a layer or net, then select a pad or track for details.
@@ -145,7 +142,6 @@
 
     <section class="panel" aria-labelledby="export-title">
       <div class="section-heading">
-        <p class="eyebrow">verifiable artifacts</p>
         <h2 id="export-title">SHA-256 exports</h2>
         <p>
           Export the current deterministic comparison as JSON, CSV, or Markdown. Formula-like CSV cells are apostrophe escaped.
@@ -163,7 +159,6 @@
 
     <section class="panel" aria-labelledby="selftest-title">
       <div class="section-heading">
-        <p class="eyebrow">browser resident verification</p>
         <h2 id="selftest-title">In-page self-test battery</h2>
         <p>
           These checks exercise SHA-256 known vectors, energy round trips, hostile bookmark rejection, CSV escaping,

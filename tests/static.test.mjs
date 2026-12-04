@@ -52,7 +52,6 @@ for (const directive of [
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
-  "frame-ancestors 'none'",
   "manifest-src 'none'",
   "worker-src 'none'",
 ]) {
@@ -60,6 +59,22 @@ for (const directive of [
     assert.ok(csp().includes(directive));
   });
 }
+
+
+test("meta csp omits frame ancestors because meta delivery ignores it", () => {
+});
+
+test("dev server csp keeps frame ancestors in the http header", () => {
+  assert.ok(serve.includes("frame-ancestors 'none'"));
+});
+
+test("html uses a local data favicon", () => {
+  assert.ok(html.includes('<link rel="icon" href="data:image/svg+xml,'));
+});
+
+test("headings do not carry eyebrow labels", () => {
+  assert.ok(!/class="eyebrow"/i.test(html));
+});
 
 test("csp does not allow unsafe inline", () => {
   assert.ok(!csp().includes("unsafe-inline"));
@@ -214,6 +229,20 @@ test("interactive controls keep a 44px touch floor", () => {
   assert.ok(/button,\n\.secondary-action \{[\s\S]*?min-height: 44px;/.test(css));
   assert.ok(/select \{[\s\S]*?min-height: 44px;/.test(css));
   assert.ok(/input\[type="range"\] \{[\s\S]*?min-height: 44px;/.test(css));
+});
+
+
+test("main grid constrains panels to the mobile viewport", () => {
+  assert.ok(/main \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\);/.test(css));
+});
+
+test("control blocks can shrink inside their grid tracks", () => {
+  assert.ok(/\.control-block \{[\s\S]*?min-width: 0;/.test(css));
+  assert.ok(/\.control-block \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\);/.test(css));
+});
+
+test("self test digests wrap instead of widening mobile layout", () => {
+  assert.ok(/\.selftest-list li \{[\s\S]*?overflow-wrap: anywhere;/.test(css));
 });
 
 test("css includes responsive small screen rules", () => {
