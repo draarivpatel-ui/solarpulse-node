@@ -1,0 +1,48 @@
+{
+  "auditDigestSha256": "7f75a64a6655eeec8c5ebded2bd33e89cb7af243b1ba1ba9e2256d28f293d5fe",
+  "auditSubject": {
+    "bomRows": "14",
+    "bomTotalUsd": "16.38",
+    "drcViolations": "0",
+    "fileCount": "10",
+    "generator": "build_pcb.py 1.0.0",
+    "hashes": {
+      "firmware/solarpulse_attiny412.ino": "4e3b3e754fd92dd04d4c9a0fe43aa15995a5dd64537ea5bcf0514785869bd6db",
+      "hardware/bom.csv": "a188de0f4bd13991cffab0377931dfa1affe38558cfe3be433949a22a4c6b004",
+      "hardware/gerbers/solarpulse-node-B_Cu.gbl": "fd84c59056ac5b7afb63cc96b79dfe12c1c670daca54ed57c2623b54898b8493",
+      "hardware/gerbers/solarpulse-node-B_Mask.gtb": "08418dac1ce6f4e32545523209d308e7c2cf37de4e86b4bc5bcc978fd092c860",
+      "hardware/gerbers/solarpulse-node-Edge_Cuts.gm1": "757eb7dc1dd7322bac56a8f1c3a9c2dd9f98e84769ca65ee7bd1ef025dcf17a5",
+      "hardware/gerbers/solarpulse-node-F_Cu.gtl": "29851150e5a8944fbba87480f2eeb9ba2c5ce116a5892ca16247003ba8d94a68",
+      "hardware/gerbers/solarpulse-node-F_Mask.gts": "8ae0847fa13d7550305062f2158d5922150570d627a39e9317497e319d4acc16",
+      "hardware/gerbers/solarpulse-node-F_SilkS.gto": "2fac706acd888652be526571c66dbb95735b51ef939bcf0cbcc5db492eca6a83",
+      "hardware/gerbers/solarpulse-node-drill.drl": "7b152f0882723fe01223606f2ad08a1f10b4288751f26dc58da120e551c32ce3",
+      "hardware/pcb.json": "1d5ec8ab45f13e4f5ede2dc3d668e43d7bfc0167fde4eb9ceab25cfa2656f684"
+    }
+  },
+  "deterministic": true,
+  "fabricationFiles": {
+    "firmware/solarpulse_attiny412.ino": "4e3b3e754fd92dd04d4c9a0fe43aa15995a5dd64537ea5bcf0514785869bd6db",
+    "hardware/bom.csv": "a188de0f4bd13991cffab0377931dfa1affe38558cfe3be433949a22a4c6b004",
+    "hardware/gerbers/solarpulse-node-B_Cu.gbl": "fd84c59056ac5b7afb63cc96b79dfe12c1c670daca54ed57c2623b54898b8493",
+    "hardware/gerbers/solarpulse-node-B_Mask.gtb": "08418dac1ce6f4e32545523209d308e7c2cf37de4e86b4bc5bcc978fd092c860",
+    "hardware/gerbers/solarpulse-node-Edge_Cuts.gm1": "757eb7dc1dd7322bac56a8f1c3a9c2dd9f98e84769ca65ee7bd1ef025dcf17a5",
+    "hardware/gerbers/solarpulse-node-F_Cu.gtl": "29851150e5a8944fbba87480f2eeb9ba2c5ce116a5892ca16247003ba8d94a68",
+    "hardware/gerbers/solarpulse-node-F_Mask.gts": "8ae0847fa13d7550305062f2158d5922150570d627a39e9317497e319d4acc16",
+    "hardware/gerbers/solarpulse-node-F_SilkS.gto": "2fac706acd888652be526571c66dbb95735b51ef939bcf0cbcc5db492eca6a83",
+    "hardware/gerbers/solarpulse-node-drill.drl": "7b152f0882723fe01223606f2ad08a1f10b4288751f26dc58da120e551c32ce3",
+    "hardware/pcb.json": "1d5ec8ab45f13e4f5ede2dc3d668e43d7bfc0167fde4eb9ceab25cfa2656f684"
+  },
+  "formatVersion": 1,
+  "generator": "build_pcb.py 1.0.0",
+  "project": "SolarPulse Node",
+  "summary": {
+    "boardAreaMm2": 1064,
+    "bomRows": 14,
+    "bomTotalUsd": "16.38",
+    "drcStatus": "pass",
+    "drcViolations": 0,
+    "padCount": 46,
+    "trackCount": 24,
+    "viaCount": 3
+  }
+}

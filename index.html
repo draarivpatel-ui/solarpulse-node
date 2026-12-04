@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; manifest-src 'none'; worker-src 'none'">
+  <meta name="color-scheme" content="light dark">
+  <title>SolarPulse Node open hardware workbench</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Open hardware energy harvesting workbench</p>
+    <h1>SolarPulse Node</h1>
+    <p class="lede">
+      A 38 mm x 28 mm two layer solar harvesting sensor node design for the Tindie x PCBWay Open Hardware Contest.
+      It pairs an ATtiny412, a 5 V 60 mA mini solar cell, Schottky reverse blocking, a 1.0 F supercapacitor,
+      a low quiescent 3.3 V rail, an SHT40 I2C sensor, UPDI programming, and an adaptive optical pulse beacon.
+    </p>
+    <p class="problem">
+      Problem: small environmental nodes often die during long cloudy weeks because fixed interval sensing and
+      status LEDs keep drawing power when the storage voltage is already collapsing. SolarPulse Node uses a
+      capacitor voltage guard to stretch sleep intervals, mute the LED, and preserve sensing until light returns.
+    </p>
+    <div class="hero-actions">
+      <button id="demo-run" type="button" class="primary-action">Run 30s judge demo</button>
+      <a class="secondary-action" href="#bench">Open interactive bench</a>
+    </div>
+    <section id="proof-card" class="proof-card" aria-live="polite" aria-atomic="true">
+      <div class="proof-heading-row">
+        <h2>Live proof card</h2>
+        <span id="proof-badge" class="badge">ready</span>
+      </div>
+      <p id="proof-status">Press the judge demo button to run the deterministic seven day storm survival comparison.</p>
+      <dl class="proof-grid">
+        <div>
+          <dt>Adaptive autonomy</dt>
+          <dd id="proof-adaptive">not run</dd>
+        </div>
+        <div>
+          <dt>Naive autonomy</dt>
+          <dd id="proof-naive">not run</dd>
+        </div>
+        <div>
+          <dt>Adaptive minimum capacitor voltage</dt>
+          <dd id="proof-min-voltage">not run</dd>
+        </div>
+        <div>
+          <dt>BOM total and rows</dt>
+          <dd id="proof-bom">not run</dd>
+        </div>
+        <div>
+          <dt>DRC result</dt>
+          <dd id="proof-drc">not run</dd>
+        </div>
+        <div>
+          <dt>SHA-256 audit brief</dt>
+          <dd id="proof-audit" class="digest-text">not run</dd>
+        </div>
+      </dl>
+    </section>
+  </header>
+
+  <main>
+    <section id="bench" class="panel controls-panel" aria-labelledby="bench-title">
+      <div class="section-heading">
+        <p class="eyebrow">interactive offline physics</p>
+        <h2 id="bench-title">Power budget and MPPT bench</h2>
+        <p>
+          The model uses capacitor energy E = 0.5 C V^2, irradiance dependent direct coupled harvest,
+          supercapacitor leakage, regulator quiescent current, divider current, measurement energy, and LED pulse energy.
+          It also estimates what a real MPPT front end could recover. Results are simulation results, not bench measurements.
+        </p>
+      </div>
+      <div class="controls-grid">
+        <label class="control-block" for="profile-select">
+          <span>Solar irradiance profile</span>
+          <select id="profile-select">
+            <option value="sunny">Sunny</option>
+            <option value="overcast">Overcast</option>
+            <option value="winter-indoor">Winter Indoor</option>
+            <option value="storm" selected>5-Day Storm</option>
+          </select>
+        </label>
+        <label class="control-block" for="cap-input">
+          <span>Supercapacitor capacitance <output id="cap-output" for="cap-input">1.00 F</output></span>
+          <input id="cap-input" type="range" min="0.47" max="5" step="0.01" value="1">
+        </label>
+        <label class="control-block" for="sleep-input">
+          <span>Base sleep interval <output id="sleep-output" for="sleep-input">18 s</output></span>
+          <input id="sleep-input" type="range" min="8" max="180" step="1" value="18">
+        </label>
+        <label class="control-block" for="led-input">
+          <span>LED duty scale <output id="led-output" for="led-input">1.00 x</output></span>
+          <input id="led-input" type="range" min="0" max="1.5" step="0.05" value="1">
+        </label>
+      </div>
+      <div class="bench-actions">
+        <button id="simulate-run" type="button">Run physics comparison</button>
+        <button id="bookmark-copy" type="button">Copy shareable bookmark</button>
+      </div>
+      <p id="bookmark-status" class="muted" aria-live="polite">Bookmark encodes only the four validated bench controls.</p>
+      <dl class="metrics-grid" aria-label="current simulation metrics">
+        <div><dt>Direct harvest</dt><dd id="metric-harvest">pending</dd></div>
+        <div><dt>Ideal MPPT estimate</dt><dd id="metric-mppt">pending</dd></div>
+        <div><dt>Adaptive load</dt><dd id="metric-load">pending</dd></div>
+        <div><dt>Autonomy gain</dt><dd id="metric-gain">pending</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel" aria-labelledby="chart-title">
+      <div class="section-heading">
+        <p class="eyebrow">seven day energy balance</p>
+        <h2 id="chart-title">Capacitor voltage and cumulative energy chart</h2>
+        <p id="chart-summary">Run the simulation to populate the chart.</p>
+      </div>
+      <div id="chart-host" class="chart-host" role="img" aria-label="Seven day capacitor voltage and energy balance chart"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="pcb-title">
+      <div class="section-heading">
+        <p class="eyebrow">fabrication geometry</p>
+        <h2 id="pcb-title">Interactive PCB pad and net viewer</h2>
+        <p>
+          Inspect the deterministic 38 mm x 28 mm board model. Select a layer or net, then select a pad or track for details.
+          The fabrication archive includes copper, mask, silkscreen, edge cuts, and Excellon drill files.
+        </p>
+      </div>
+      <div class="pcb-tools">
+        <label for="layer-select">Layer</label>
+        <select id="layer-select">
+          <option value="both" selected>Front and back</option>
+          <option value="F">Front copper</option>
+          <option value="B">Back copper</option>
+        </select>
+        <label for="net-select">Net</label>
+        <select id="net-select">
+          <option value="all" selected>All nets</option>
+        </select>
+      </div>
+      <div id="pcb-host" class="pcb-host" role="img" aria-label="Interactive two dimensional PCB pad and net viewer"></div>
+      <p id="pcb-detail" class="detail-box" aria-live="polite">Select a pad, via, or copper track to inspect its net and geometry.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="export-title">
+      <div class="section-heading">
+        <p class="eyebrow">verifiable artifacts</p>
+        <h2 id="export-title">SHA-256 exports</h2>
+        <p>
+          Export the current deterministic comparison as JSON, CSV, or Markdown. Formula-like CSV cells are apostrophe escaped.
+          The export digest is calculated with the local zero dependency SHA-256 implementation.
+        </p>
+      </div>
+      <div class="bench-actions">
+        <button id="export-json" type="button">Download JSON</button>
+        <button id="export-csv" type="button">Download CSV</button>
+        <button id="export-markdown" type="button">Download Markdown</button>
+      </div>
+      <label class="export-label" for="export-output">Export preview</label>
+      <textarea id="export-output" readonly rows="10" spellcheck="false"></textarea>
+    </section>
+
+    <section class="panel" aria-labelledby="selftest-title">
+      <div class="section-heading">
+        <p class="eyebrow">browser resident verification</p>
+        <h2 id="selftest-title">In-page self-test battery</h2>
+        <p>
+          These checks exercise SHA-256 known vectors, energy round trips, hostile bookmark rejection, CSV escaping,
+          deterministic simulation, and hardware manifest verification without network access.
+        </p>
+      </div>
+      <button id="selftest-run" type="button">Run in-page self tests</button>
+      <ol id="selftest-list" class="selftest-list" aria-live="polite"></ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      SolarPulse Node is a complete open source hardware design and deterministic offline simulation workbench.
+      It has not been physically fabricated or bench tested by the author. Fabrication files are prepared for PCBWay review.
+    </p>
+  </footer>
+</body>
+</html>

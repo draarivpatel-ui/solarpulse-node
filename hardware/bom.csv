@@ -1,0 +1,15 @@
+reference,quantity,value,manufacturer,manufacturer_pn,supplier,supplier_pn,package,unit_price_usd,extended_price_usd,purpose
+U1,1,ATtiny412-SSN,Microchip Technology,ATTINY412-SSN,Mouser,579-ATTINY412-SSN,SOIC-8,0.61,0.61,"low power AVR controller with RTC, ADC, TWI, and UPDI"
+U2,1,SHT40-AD1B-R2,Sensirion,SHT40-AD1B-R2,Mouser,403-SHT40-AD1B-R2,DFN-4 1.5 mm,2.86,2.86,I2C temperature and humidity sensor
+U3,1,MCP1700T-3302E/TT,Microchip Technology,MCP1700T-3302E/TT,Mouser,579-MCP1700T3302ETT,SOT-23,0.36,0.36,1.6 uA quiescent 3.3 V LDO for the sensor logic rail
+D1,1,BAT54JFILM,STMicroelectronics,BAT54JFILM,Mouser,511-BAT54JFILM,SOD-323,0.11,0.11,Schottky reverse blocking diode between panel and supercapacitor
+LED1,1,red 0603 LED,Lite-On,LTST-C190KRKT,Mouser,859-LTST-C190KRKT,0603,0.12,0.12,low current optical status pulse
+R1,1,2.2k 1 percent,Yageo,RC0603FR-072K2L,Mouser,603-RC0603FR-072K2L,0603,0.02,0.02,"LED current limit, about 0.6 mA pulse at 3.3 V logic"
+"R2,R3",2,4.7k 1 percent,Yageo,RC0603FR-074K7L,Mouser,603-RC0603FR-074K7L,0603,0.02,0.04,I2C pullups for SDA and SCL
+R4,1,1.0M 1 percent,Yageo,RC0603FR-071ML,Mouser,603-RC0603FR-071ML,0603,0.02,0.02,upper capacitor voltage sense divider resistor
+R5,1,2.2M 1 percent,Yageo,RC0603FR-072M2L,Mouser,603-RC0603FR-072M2L,0603,0.02,0.02,lower capacitor voltage sense divider resistor
+C1,1,1.0 F 5.5 V supercapacitor,KEMET,FC0H105ZFTBR44-SS,Newark,78AC5663,SMD radial can 21 mm,6.48,6.48,"main energy store, about 7.5 J usable between 4.5 V and the conservative 2.3 V system cutoff"
+C2,1,100 nF 50 V X7R,Samsung Electro-Mechanics,CL10B104KB8NNNC,Mouser,187-CL10B104KB8NNNC,0603,0.03,0.03,controller and sensor local decoupling
+"C3,C4",2,1 uF 16 V X7R,Samsung Electro-Mechanics,CL10B105KO8NNNC,Mouser,187-CL10B105KO8NNNC,0603,0.04,0.08,LDO input and output capacitors
+PV1,1,5 V 60 mA mini solar cell,Abra Electronics,SP-5V-60MA-68X37MM,Abra Electronics,SP-5V-60MA-68X37MM,wire leads to two solder pads,5.45,5.45,0.30 W peak harvesting source
+"J1,J2",1,1x10 breakaway pin header,Wurth Elektronik,61301011121,Mouser,710-61301011121,"2.54 mm through hole, cut to 3 and 4 positions",0.18,0.18,UPDI programming header and SHT40 I2C expansion header
