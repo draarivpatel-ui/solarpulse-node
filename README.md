@@ -88,14 +88,16 @@ With the default 1.0 F capacitor, 18 s base interval, and 1.00 x LED duty scale,
 
 | Metric | Naive fixed interval | SolarPulse adaptive guard |
 | --- | ---: | ---: |
-| Autonomy | 2.590278 days | 7.000000 days |
+| Autonomy | 2.604167 days | 7.000000 days |
 | Survived full week | no | yes |
-| Minimum capacitor voltage | 2.186538 V | 2.793258 V |
-| Final capacitor voltage | 2.292087 V | 3.204073 V |
-| Direct coupled harvest | 14.462084 J | 14.018272 J |
-| Total load | 22.186502 J | 19.236480 J |
+| Minimum capacitor voltage | 2.067881 V | 2.822866 V |
+| Final capacitor voltage | 2.243099 V | 3.222502 V |
+| Direct coupled harvest | 14.459718 J | 13.961429 J |
+| Total load | 22.295221 J | 19.120420 J |
 
 The harvest totals differ slightly because direct coupled extraction depends on instantaneous capacitor voltage. The ideal MPPT estimate for the same profile is 23.324634 J. This comparison is included to show why a future MPPT front end is valuable, while the current hardware remains simple and low cost.
+
+The panel is reverse blocked by D1, but no active overvoltage clamp is fitted. Verify the panel open circuit voltage in the intended light conditions before connecting it so the 5.5 V supercapacitor rating is never exceeded.
 
 ## Firmware behavior
 
@@ -127,6 +129,7 @@ Running `python3 hardware/build_pcb.py` regenerates:
 - `hardware/gerbers/solarpulse-node-F_Mask.gts`
 - `hardware/gerbers/solarpulse-node-B_Mask.gtb`
 - `hardware/gerbers/solarpulse-node-F_SilkS.gto`
+- `hardware/gerbers/solarpulse-node-B_SilkS.gbo`
 - `hardware/gerbers/solarpulse-node-Edge_Cuts.gm1`
 - `hardware/gerbers/solarpulse-node-drill.drl`
 - `firmware/solarpulse_attiny412.ino`

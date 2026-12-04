@@ -437,6 +437,26 @@ test("supercapacitor is on back copper with vcap and gnd pads", () => {
   assert.deepEqual(pads.map((pad) => pad.net).sort(), ["GND", "VCAP"]);
 });
 
+
+test("schottky diode pin one is the cathode connected to vcap", () => {
+  const padNet = new Map(pcb.pads.filter((pad) => pad.component === "D1").map((pad) => [pad.id, pad.net]));
+  assert.equal(padNet.get("D1.1"), "VCAP");
+  assert.equal(padNet.get("D1.2"), "SOLAR_IN");
+});
+
+test("indicator led pin one is the cathode connected to ground", () => {
+  const padNet = new Map(pcb.pads.filter((pad) => pad.component === "LED1").map((pad) => [pad.id, pad.net]));
+  assert.equal(padNet.get("LED1.1"), "GND");
+  assert.equal(padNet.get("LED1.2"), "LED_A");
+});
+
+test("back silkscreen fabrication file marks supercapacitor polarity", () => {
+  const backSilk = readFileSync(join(root, "hardware/gerbers/solarpulse-node-B_SilkS.gbo"), "utf8");
+  assert.ok(backSilk.includes("B.SilkS"));
+  assert.ok(backSilk.includes("X8350000Y15000000D02*"));
+  assert.ok(backSilk.includes("X31650000Y15000000D01*"));
+});
+
 test("track widths meet minimum design rule", () => {
   for (const track of pcb.tracks) assert.ok(track.widthMm >= pcb.designRules.minTrackWidthMm, track.net);
 });
@@ -510,8 +530,8 @@ test("manifest summary matches pcb and bom", () => {
   assert.equal(manifest.summary.viaCount, pcb.vias.length);
 });
 
-test("manifest contains ten fabrication file hashes", () => {
-  assert.equal(Object.keys(manifest.fabricationFiles).length, 10);
+test("manifest contains eleven fabrication file hashes", () => {
+  assert.equal(Object.keys(manifest.fabricationFiles).length, 11);
 });
 
 test("manifest hashes are lowercase sha256 hex", () => {
@@ -583,6 +603,7 @@ const expectedGerbers = [
   "solarpulse-node-F_Mask.gts",
   "solarpulse-node-B_Mask.gtb",
   "solarpulse-node-F_SilkS.gto",
+  "solarpulse-node-B_SilkS.gbo",
   "solarpulse-node-Edge_Cuts.gm1",
   "solarpulse-node-drill.drl",
 ];
@@ -725,6 +746,12 @@ test("firmware implements adaptive led duty", () => {
 test("firmware reads capacitor divider with adc channel seven", () => {
   assert.ok(firmware.includes("ADC_MUXPOS_AIN7_gc"));
   assert.ok(firmware.includes("DIVIDER_RATIO"));
+});
+
+test("firmware explicitly configures adc sampling for the high impedance divider", () => {
+  assert.ok(firmware.includes("ADC_SAMPCAP_bm"));
+  assert.ok(firmware.includes("ADC0.SAMPCTRL = 31"));
+  assert.ok(firmware.includes("PORT_ISC_INPUT_DISABLE_gc"));
 });
 
 test("firmware validates sensirion crc bytes", () => {

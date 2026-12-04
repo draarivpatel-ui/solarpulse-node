@@ -45,7 +45,8 @@ static void sleepOneSecond() {
 static uint16_t readCapSenseRaw() {
   ADC0.MUXPOS = ADC_MUXPOS_AIN7_gc;
   ADC0.CTRLA = ADC_ENABLE_bm | ADC_RESSEL_10BIT_gc;
-  ADC0.CTRLC = ADC_REFSEL_VDDREF_gc | ADC_PRESC_DIV16_gc;
+  ADC0.CTRLC = ADC_REFSEL_VDDREF_gc | ADC_PRESC_DIV16_gc | ADC_SAMPCAP_bm;
+  ADC0.SAMPCTRL = 31;
   ADC0.COMMAND = ADC_STCONV_bm;
   while (!(ADC0.INTFLAGS & ADC_RESRDY_bm)) {}
   uint16_t value = ADC0.RES;
@@ -118,6 +119,7 @@ void setup() {
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, LOW);
   pinMode(PIN_CAP_SENSE, INPUT);
+  PORTA.PIN7CTRL = (PORTA.PIN7CTRL & ~PORT_ISC_gm) | PORT_ISC_INPUT_DISABLE_gc;
   Wire.begin();
   Wire.setClock(100000);
   pitStart();

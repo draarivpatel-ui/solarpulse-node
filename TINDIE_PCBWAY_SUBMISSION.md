@@ -31,6 +31,8 @@ SolarPulse Node is a 38 mm x 28 mm two layer open hardware design using:
 
 The firmware measures the capacitor voltage before every sensing cycle. When voltage is high it uses the normal measurement interval. When voltage falls it stretches the sleep interval, reduces the optical pulse, and finally disables the LED entirely. The node therefore prioritizes environmental sensing and survival over cosmetic status indication exactly when energy is scarce.
 
+The panel is reverse blocked by D1, but no active overvoltage clamp is fitted. Verify the panel open circuit voltage in the intended light conditions before connecting it so the 5.5 V supercapacitor rating is never exceeded.
+
 ## Why PCBWay fabrication matters
 
 The board is intentionally small and uses real surface mount parts, including a 1.5 mm DFN humidity sensor and a large surface mount supercapacitor. PCBWay fabrication and assembly are a natural fit because the design combines compact routing, fine pitch sensor packaging, controlled two layer stackup, and mixed component sizes. The deterministic generator emits copper, mask, silkscreen, edge cut, and Excellon drill files for fabrication review.
@@ -53,12 +55,12 @@ Current deterministic result:
 
 | Metric | Naive fixed interval | SolarPulse adaptive guard |
 | --- | ---: | ---: |
-| Autonomy | 2.590278 days | 7.000000 days |
+| Autonomy | 2.604167 days | 7.000000 days |
 | Survived full week | no | yes |
-| Minimum capacitor voltage | 2.186538 V | 2.793258 V |
-| Final capacitor voltage | 2.292087 V | 3.204073 V |
-| Direct coupled harvest | 14.462084 J | 14.018272 J |
-| Total load | 22.186502 J | 19.236480 J |
+| Minimum capacitor voltage | 2.067881 V | 2.822866 V |
+| Final capacitor voltage | 2.243099 V | 3.222502 V |
+| Direct coupled harvest | 14.459718 J | 13.961429 J |
+| Total load | 22.295221 J | 19.120420 J |
 
 The workbench also estimates that an ideal MPPT front end could recover 23.324634 J in the same scenario. The difference is displayed as a design exploration result. It is not claimed as measured hardware performance.
 

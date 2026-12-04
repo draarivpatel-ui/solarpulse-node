@@ -26,7 +26,7 @@ export const ELECTRICAL_MODEL = Object.freeze({
   recoveryVolts: 2.45,
   minimumEnergyVoltage: 1.7,
   logicRailVolts: 3.3,
-  dividerResistanceOhms: 3200000,
+  dividerResistanceOhms: 3700000,
   mcuRtcSleepAmps: 0.0000011,
   ldoQuiescentAmps: 0.0000016,
   sensorIdleAmps: 0.00000008,
@@ -290,7 +290,15 @@ export function naivePolicy(config = DEFAULT_CONFIG) {
 
 export function quiescentCurrentAmps(voltage, brownout = false, model = ELECTRICAL_MODEL) {
   const leakage = model.supercapLeakageBaseAmps + model.supercapLeakagePerVoltAmps * voltage;
-  if (brownout) return leakage;
+  if (brownout) {
+    return (
+      leakage +
+      model.ldoQuiescentAmps +
+      model.sensorIdleAmps +
+      model.boardLeakageAmps +
+      voltage / model.dividerResistanceOhms
+    );
+  }
   return (
     leakage +
     model.mcuRtcSleepAmps +

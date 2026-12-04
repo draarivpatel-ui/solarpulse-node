@@ -56,3 +56,17 @@ Implementation cross-check: megaTinyCore's Wire documentation states that 8-pin 
 ## Scaling follow-up outside the pinout verdict
 
 This review did not find a pin mapping error. A follow-up correction multiplied the normalized ADC ratio by the regulated 3.3 V reference before dividing by `DIVIDER_RATIO`. The upper divider resistor is now 1.5M ohms, so the nominal PA7 sense voltage remains within the 3.3 V ADC reference across the supercapacitor's full 5.5 V rating.
+
+## 2026-12-04 pre-deadline addendum: polarized footprints
+
+A second adversarial pass checked polarized footprint pin numbering and assembly markings. It found and corrected two footprint-level defects that were outside the original ATtiny412 pin mapping scope:
+
+| Reference | Correct orientation | Correction |
+| --- | --- | --- |
+| D1 BAT54JFILM SOD-323 | Pin 1 is the cathode and connects to `VCAP`; pin 2 is the anode and connects to `SOLAR_IN` | Generated pad numbering corrected; front silkscreen now has a cathode bar outside the cathode pad |
+| LED1 LTST-C190KRKT 0603 | Pin 1 is the cathode and connects to ground; pin 2 is the anode and connects to `LED_A` | Generated pad numbering corrected; front silkscreen now has a cathode bar outside the cathode pad |
+| C1 supercapacitor | Positive terminal connects to `VCAP`; negative terminal connects to ground | Back silkscreen fabrication output added with circular outline and explicit positive/negative marks |
+| PV1 panel pads | `SOLAR_IN` is positive and `GND` is negative | Front silkscreen now carries explicit positive and negative marks |
+
+The original ATtiny412, SHT40, and MCP1700 net mappings remain correct. The pre-deadline pass also hardened the PA7 ADC setup for the approximately 0.892 megaohm Thevenin source resistance of the fitted 1.5M/2.2M divider: the generated firmware now selects reduced ADC sampling capacitance, maximum sampling length, and disables the PA7 digital input buffer.
+

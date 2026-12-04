@@ -21,6 +21,7 @@ const mimeTypes = new Map([
   [".gts", "text/plain; charset=utf-8"],
   [".gtb", "text/plain; charset=utf-8"],
   [".gto", "text/plain; charset=utf-8"],
+  [".gbo", "text/plain; charset=utf-8"],
   [".gm1", "text/plain; charset=utf-8"],
 ]);
 

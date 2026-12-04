@@ -305,6 +305,10 @@ test("server prevents path traversal outside root", () => {
   assert.ok(serve.includes("target.startsWith(root + sep)"));
 });
 
+test("server serves back silkscreen gerbers as text", () => {
+  assert.ok(serve.includes('[".gbo", "text/plain; charset=utf-8"]'));
+});
+
 test("server uses zero dependencies beyond node builtins", () => {
   const imports = [...serve.matchAll(/from\s+["']([^"']+)["']/g)].map((match) => match[1]);
   assert.ok(imports.length > 0);

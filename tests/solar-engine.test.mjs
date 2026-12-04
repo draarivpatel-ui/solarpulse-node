@@ -182,6 +182,24 @@ test("brownout quiescent current is lower than operating current", () => {
   assert.ok(quiescentCurrentAmps(3.5, true) < quiescentCurrentAmps(3.5, false));
 });
 
+test("electrical model divider resistance matches the fitted 1.5M plus 2.2M BOM divider", () => {
+  assert.equal(ELECTRICAL_MODEL.dividerResistanceOhms, 3700000);
+});
+
+test("brownout quiescent current still includes regulator sensor leakage and divider drain", () => {
+  const brownout = quiescentCurrentAmps(3.5, true);
+  const dividerOnly = 3.5 / ELECTRICAL_MODEL.dividerResistanceOhms;
+  assert.ok(brownout > dividerOnly);
+  assert.ok(Math.abs(brownout - (
+    ELECTRICAL_MODEL.supercapLeakageBaseAmps +
+    ELECTRICAL_MODEL.supercapLeakagePerVoltAmps * 3.5 +
+    ELECTRICAL_MODEL.ldoQuiescentAmps +
+    ELECTRICAL_MODEL.sensorIdleAmps +
+    ELECTRICAL_MODEL.boardLeakageAmps +
+    dividerOnly
+  )) < 1e-12);
+});
+
 test("wake energy breakdown sums exactly", () => {
   const parts = wakeEnergyBreakdownJ(3.5, 110);
   const sum = parts.measurementJ + parts.processingJ + parts.adcJ + parts.ledJ + parts.overheadJ;
@@ -220,7 +238,7 @@ test("comparison is deterministic across repeated runs", () => {
 });
 
 test("judge demo naive autonomy exact deterministic value", () => {
-  assert.equal(compareStrategies(DEFAULT_CONFIG).naive.autonomyDays, 2.590278);
+  assert.equal(compareStrategies(DEFAULT_CONFIG).naive.autonomyDays, 2.604167);
 });
 
 test("judge demo adaptive autonomy exact deterministic value", () => {
@@ -241,13 +259,13 @@ test("judge demo adaptive survives", () => {
 
 test("judge demo adaptive minimum voltage stays above cutoff", () => {
   const result = compareStrategies(DEFAULT_CONFIG).adaptive;
-  assert.equal(result.minVoltage, 2.793258);
+  assert.equal(result.minVoltage, 2.822866);
   assert.ok(result.minVoltage > ELECTRICAL_MODEL.cutoffVolts);
 });
 
 test("judge demo naive minimum voltage falls below cutoff", () => {
   const result = compareStrategies(DEFAULT_CONFIG).naive;
-  assert.equal(result.minVoltage, 2.186538);
+  assert.equal(result.minVoltage, 2.067881);
   assert.ok(result.minVoltage < ELECTRICAL_MODEL.cutoffVolts);
 });
 

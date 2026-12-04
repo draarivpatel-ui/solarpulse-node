@@ -118,7 +118,7 @@ test("app renders pcb svg on boot", () => {
 
 test("app populates proof card on boot", () => {
   assert.match(elements.get("proof-adaptive").textContent, /7\.00 days/);
-  assert.match(elements.get("proof-naive").textContent, /2\.59 days/);
+  assert.match(elements.get("proof-naive").textContent, /2\.60 days/);
   assert.match(elements.get("proof-audit").textContent, /verified/);
 });
 

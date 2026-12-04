@@ -11,6 +11,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 from io import StringIO
 from pathlib import Path
 
@@ -249,8 +250,10 @@ def build_pcb():
 
     add_pad(pads, "PV1.1", "PV1", "SOLAR_IN", 4.0, 25.0, 2.2, 3.0)
     add_pad(pads, "PV1.2", "PV1", "GND", 8.0, 25.0, 2.2, 3.0)
-    add_pad(pads, "D1.1", "D1", "SOLAR_IN", 5.1, 21.5, 0.9, 1.1)
-    add_pad(pads, "D1.2", "D1", "VCAP", 7.1, 21.5, 0.9, 1.1)
+    # BAT54J SOD-323 uses pin 1 as the cathode. Current enters pin 2
+    # from the panel and leaves pin 1 for the supercapacitor.
+    add_pad(pads, "D1.1", "D1", "VCAP", 7.1, 21.5, 0.9, 1.1)
+    add_pad(pads, "D1.2", "D1", "SOLAR_IN", 5.1, 21.5, 0.9, 1.1)
 
     add_pad(pads, "C1.1", "C1", "VCAP", 15.0, 15.0, 3.2, 7.0, layer="B")
     add_pad(pads, "C1.2", "C1", "GND", 25.0, 15.0, 3.2, 7.0, layer="B")
@@ -277,8 +280,10 @@ def build_pcb():
     add_pad(pads, "U3.2", "U3", "VDD3V3", 15.95, 6.0, 0.8, 0.9)
     add_pad(pads, "U3.3", "U3", "VCAP", 15.0, 8.05, 0.8, 0.9)
 
-    add_pad(pads, "LED1.1", "LED1", "LED_A", 32.2, 22.0, 0.9, 1.0)
-    add_pad(pads, "LED1.2", "LED1", "GND", 33.8, 22.0, 0.9, 1.0)
+    # LTST-C190KRKT uses pin 1 as the cathode. Pin 2 is the anode fed
+    # through R1, while pin 1 returns to ground.
+    add_pad(pads, "LED1.1", "LED1", "GND", 33.8, 22.0, 0.9, 1.0)
+    add_pad(pads, "LED1.2", "LED1", "LED_A", 32.2, 22.0, 0.9, 1.0)
     add_pad(pads, "R1.1", "R1", "LED_CTRL", 30.2, 20.0, 0.8, 0.9)
     add_pad(pads, "R1.2", "R1", "LED_A", 31.8, 20.0, 0.8, 0.9)
 
@@ -608,9 +613,11 @@ def gerber_layer(name, pcb, layer, mask=False):
     return "\n".join(lines)
 
 
-def silkscreen_layer(pcb):
+def silkscreen_layer(pcb, layer="F"):
+    front = layer == "F"
+    title = "F.SilkS" if front else "B.SilkS"
     lines = [
-        "G04 SolarPulse Node F.SilkS *",
+        "G04 SolarPulse Node " + title + " *",
         "G04 deterministic generator, no timestamp *",
         "%FSLAX46Y46*%",
         "%MOMM*%",
@@ -619,42 +626,89 @@ def silkscreen_layer(pcb):
         "G01*",
         "D10*",
     ]
-    # Simple rectangular component courtyard strokes. Reference designators are
-    # represented in pcb.json; stroked outlines keep the Gerber deterministic.
-    boxes = {
-        "U1": (6.6, 12.3, 13.4, 17.7),
-        "U2": (26.8, 6.6, 29.2, 9.4),
-        "U3": (13.2, 5.3, 16.8, 8.7),
-        "D1": (4.5, 20.8, 7.7, 22.2),
-        "J1": (34.3, 4.1, 36.5, 11.0),
-        "J2": (34.3, 12.1, 36.5, 21.5),
-    }
-    for x1, y1, x2, y2 in boxes.values():
-        for a, b, c, d in [(x1, y1, x2, y1), (x2, y1, x2, y2), (x2, y2, x1, y2), (x1, y2, x1, y1)]:
-            lines.append(gerber_point(a, b) + "D02*")
-            lines.append(gerber_point(c, d) + "D01*")
-    labels = {
-        "PV1": (3.0, 27.2),
-        "D1": (5.0, 23.2),
-        "U1": (8.2, 12.0),
-        "U2": (26.6, 5.4),
-        "U3": (13.4, 4.2),
-        "LED1": (31.0, 23.4),
-        "R1": (29.5, 18.5),
-        "R2": (24.0, 13.1),
-        "R3": (25.4, 13.1),
-        "R4": (16.4, 18.5),
-        "R5": (18.8, 18.5),
-        "C2": (9.2, 20.0),
-        "C3": (12.0, 11.2),
-        "C4": (16.0, 11.2),
-        "J1": (33.5, 3.4),
-        "J2": (33.4, 22.2),
-    }
-    for text, (x, y) in labels.items():
-        for x1, yy, x2, _ in silk_text_segments(text, x, y):
-            lines.append(gerber_point(x1, yy) + "D02*")
-            lines.append(gerber_point(x2, yy) + "D01*")
+
+    def line(x1, y1, x2, y2):
+        lines.append(gerber_point(x1, y1) + "D02*")
+        lines.append(gerber_point(x2, y2) + "D01*")
+
+    def marker_dot(x, y, size=0.55):
+        half = size / 2
+        for xx, yy in [(x - half, y - half), (x + half, y - half), (x + half, y + half), (x - half, y + half), (x - half, y - half)]:
+            if (xx, yy) == (x - half, y - half):
+                lines.append(gerber_point(xx, yy) + "D02*")
+            else:
+                lines.append(gerber_point(xx, yy) + "D01*")
+
+    def polarity_plus(x, y):
+        line(x - 0.35, y, x + 0.35, y)
+        line(x, y - 0.35, x, y + 0.35)
+
+    def polarity_minus(x, y):
+        line(x - 0.35, y, x + 0.35, y)
+
+    if front:
+        # Rectangular component courtyard strokes plus explicit orientation marks.
+        boxes = {
+            "U1": (6.6, 12.3, 13.4, 17.7),
+            "U2": (26.8, 6.6, 29.2, 9.4),
+            "U3": (13.2, 5.3, 16.8, 8.7),
+            "D1": (4.5, 20.8, 7.7, 22.2),
+            "J1": (34.3, 4.1, 36.5, 11.0),
+            "J2": (34.3, 12.1, 36.5, 21.5),
+        }
+        for x1, y1, x2, y2 in boxes.values():
+            line(x1, y1, x2, y1)
+            line(x2, y1, x2, y2)
+            line(x2, y2, x1, y2)
+            line(x1, y2, x1, y1)
+        labels = {
+            "PV1": (3.0, 27.2),
+            "D1": (5.0, 23.2),
+            "U1": (8.2, 12.0),
+            "U2": (26.6, 5.4),
+            "U3": (13.4, 4.2),
+            "LED1": (31.0, 23.4),
+            "R1": (29.5, 18.5),
+            "R2": (24.0, 13.1),
+            "R3": (25.4, 13.1),
+            "R4": (16.4, 18.5),
+            "R5": (18.8, 18.5),
+            "C2": (9.2, 20.0),
+            "C3": (12.0, 11.2),
+            "C4": (16.0, 11.2),
+            "J1": (33.5, 3.4),
+            "J2": (33.4, 22.2),
+        }
+        for text, (x, y) in labels.items():
+            for x1, yy, x2, _ in silk_text_segments(text, x, y):
+                line(x1, yy, x2, yy)
+
+        # Pin-one markers for the three integrated circuits.
+        marker_dot(6.95, 17.45)
+        marker_dot(27.05, 9.0)
+        marker_dot(13.55, 5.75)
+
+        # Cathode bars: D1 pin 1 is at x=7.1 and LED1 pin 1 is at x=33.8.
+        for offset in (-0.12, 0.0, 0.12):
+            line(7.75 + offset, 20.95, 7.75 + offset, 22.05)
+            line(34.45 + offset, 21.65, 34.45 + offset, 22.35)
+
+        # Solar input solder-pad polarity.
+        polarity_plus(4.0, 23.65)
+        polarity_minus(8.0, 23.65)
+    else:
+        # The only back component is the polarized supercapacitor. A circular
+        # outline and large polarity marks remove assembly ambiguity.
+        cx, cy, radius = 20.0, 15.0, 10.8
+        segments = 32
+        for index in range(segments):
+            a1 = 2 * math.pi * index / segments
+            a2 = 2 * math.pi * (index + 1) / segments
+            line(cx + radius * math.cos(a1), cy + radius * math.sin(a1), cx + radius * math.cos(a2), cy + radius * math.sin(a2))
+        polarity_plus(8.7, 15.0)
+        polarity_minus(31.3, 15.0)
+        for x1, yy, x2, _ in silk_text_segments("C1", 18.6, 27.3):
+            line(x1, yy, x2, yy)
     lines.extend(["M02*", ""])
     return "\n".join(lines)
 
@@ -679,6 +733,8 @@ SILK_FONT = {
     "R": ["##.", "#.#", "##.", "#.#", "#.#"],
     "U": ["#.#", "#.#", "#.#", "#.#", "###"],
     "V": ["#.#", "#.#", "#.#", "#.#", ".#."],
+    "+": ["...", ".#.", "###", ".#.", "..."],
+    "-": ["...", "...", "###", "...", "..."],
 }
 
 
@@ -800,7 +856,8 @@ static void sleepOneSecond() {
 static uint16_t readCapSenseRaw() {
   ADC0.MUXPOS = ADC_MUXPOS_AIN7_gc;
   ADC0.CTRLA = ADC_ENABLE_bm | ADC_RESSEL_10BIT_gc;
-  ADC0.CTRLC = ADC_REFSEL_VDDREF_gc | ADC_PRESC_DIV16_gc;
+  ADC0.CTRLC = ADC_REFSEL_VDDREF_gc | ADC_PRESC_DIV16_gc | ADC_SAMPCAP_bm;
+  ADC0.SAMPCTRL = 31;
   ADC0.COMMAND = ADC_STCONV_bm;
   while (!(ADC0.INTFLAGS & ADC_RESRDY_bm)) {}
   uint16_t value = ADC0.RES;
@@ -873,6 +930,7 @@ void setup() {
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, LOW);
   pinMode(PIN_CAP_SENSE, INPUT);
+  PORTA.PIN7CTRL = (PORTA.PIN7CTRL & ~PORT_ISC_gm) | PORT_ISC_INPUT_DISABLE_gc;
   Wire.begin();
   Wire.setClock(100000);
   pitStart();
@@ -938,7 +996,8 @@ def generate(root):
         "hardware/gerbers/solarpulse-node-B_Cu.gbl": gerber_layer("B.Cu", pcb, "B"),
         "hardware/gerbers/solarpulse-node-F_Mask.gts": gerber_layer("F.Mask", pcb, "F", mask=True),
         "hardware/gerbers/solarpulse-node-B_Mask.gtb": gerber_layer("B.Mask", pcb, "B", mask=True),
-        "hardware/gerbers/solarpulse-node-F_SilkS.gto": silkscreen_layer(pcb),
+        "hardware/gerbers/solarpulse-node-F_SilkS.gto": silkscreen_layer(pcb, "F"),
+        "hardware/gerbers/solarpulse-node-B_SilkS.gbo": silkscreen_layer(pcb, "B"),
         "hardware/gerbers/solarpulse-node-Edge_Cuts.gm1": edge_cuts_layer(),
         "hardware/gerbers/solarpulse-node-drill.drl": drill_file(pcb),
     }

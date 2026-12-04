@@ -323,10 +323,10 @@
       "heightMm": 1.1,
       "id": "D1.1",
       "layer": "F",
-      "net": "SOLAR_IN",
+      "net": "VCAP",
       "shape": "rect",
       "widthMm": 0.9,
-      "x": 5.1,
+      "x": 7.1,
       "y": 21.5
     },
     {
@@ -335,10 +335,10 @@
       "heightMm": 1.1,
       "id": "D1.2",
       "layer": "F",
-      "net": "VCAP",
+      "net": "SOLAR_IN",
       "shape": "rect",
       "widthMm": 0.9,
-      "x": 7.1,
+      "x": 5.1,
       "y": 21.5
     },
     {
@@ -551,10 +551,10 @@
       "heightMm": 1.0,
       "id": "LED1.1",
       "layer": "F",
-      "net": "LED_A",
+      "net": "GND",
       "shape": "rect",
       "widthMm": 0.9,
-      "x": 32.2,
+      "x": 33.8,
       "y": 22.0
     },
     {
@@ -563,10 +563,10 @@
       "heightMm": 1.0,
       "id": "LED1.2",
       "layer": "F",
-      "net": "GND",
+      "net": "LED_A",
       "shape": "rect",
       "widthMm": 0.9,
-      "x": 33.8,
+      "x": 32.2,
       "y": 22.0
     },
     {
