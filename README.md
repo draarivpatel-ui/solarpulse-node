@@ -1,8 +1,8 @@
 # SolarPulse Node
 
-SolarPulse Node is a complete open source hardware design plus a deterministic offline browser workbench for a compact solar harvesting environmental pulse node. It is prepared for the Tindie x PCBWay Open Hardware Contest and is ready for fabrication review, but it has not been physically fabricated or bench tested by the author.
+SolarPulse Node is a complete open source hardware design plus a deterministic offline browser workbench for a compact solar harvesting environmental pulse node. It is prepared for the PCBWay 9th Project Design Contest and is ready for fabrication review, but it has not been physically fabricated or bench tested by the author.
 
-Live demo placeholder: https://aariv.xyz/solarpulse-node/
+Live demo: https://aariv.xyz/solarpulse-node/
 
 ## What it is
 

@@ -1,8 +1,8 @@
-# Tindie x PCBWay Open Hardware Contest submission pack
+# PCBWay 9th Project Design Contest submission pack
 
 Project title: SolarPulse Node
 
-Live demo placeholder: https://aariv.xyz/solarpulse-node/
+Live demo: https://aariv.xyz/solarpulse-node/
 
 ## One sentence summary
 

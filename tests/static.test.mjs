@@ -315,7 +315,7 @@ test("server uses zero dependencies beyond node builtins", () => {
   for (const specifier of imports) assert.ok(specifier.startsWith("node:"), specifier);
 });
 
-test("readme includes required live demo placeholder", () => {
+test("readme includes the live demo url", () => {
   assert.ok(readme.includes("https://aariv.xyz/solarpulse-node/"));
 });
 
@@ -339,7 +339,7 @@ test("submission includes required ai disclosure", () => {
   assert.ok(submission.includes("AI assistance was used"));
 });
 
-test("submission includes live demo placeholder", () => {
+test("submission includes the live demo url", () => {
   assert.ok(submission.includes("https://aariv.xyz/solarpulse-node/"));
 });
 
