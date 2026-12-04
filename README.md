@@ -66,11 +66,11 @@ The solar cell charges the supercapacitor through a Schottky diode. The supercap
 
 The four pin J2 header exposes the regulated I2C bus for expansion. Because the onboard SHT40 uses address 0x44, do not attach a second 0x44 SHT40 while U2 is populated; use a different address device or depopulate U2.
 
-The capacitor voltage is divided by 1.0M ohms over 2.2M ohms and measured at PA7. The ratio is ratiometric when the ADC uses VDD as reference:
+The capacitor voltage is divided by 1.5M ohms over 2.2M ohms and measured at PA7. This keeps the nominal sense voltage at 3.27 V or below even at the supercapacitor's 5.5 V rating. The measurement is ratiometric when the ADC uses the regulated VDD rail as reference:
 
 ```text
-Vadc = Vcap x 2.2 / 3.2
-Vcap = ADC ratio / (2.2 / 3.2)
+Vadc = Vcap x 2.2 / 3.7
+Vcap = (ADC ratio x 3.3 V) / (2.2 / 3.7)
 ```
 
 The initial capacitor voltage is modeled as 4.55 V. The cutoff voltage is modeled as 2.30 V. For C = 1.0 F, usable energy is:

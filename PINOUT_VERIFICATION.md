@@ -53,6 +53,6 @@ Implementation cross-check: megaTinyCore's Wire documentation states that 8-pin 
 | UPDI | U1.6 PA0 connects to the UPDI net and J1; firmware does not reassign PA0 as GPIO | Correct |
 | Power | U1.1 is the regulated VDD3V3 supply and U1.8 is GND | Correct |
 
-## Separate observation outside the pinout verdict
+## Scaling follow-up outside the pinout verdict
 
-This review did not find a pin mapping error. While reading the ADC code, one separate non-pinout concern was visible: `readCapVoltage()` divides the normalized ADC ratio by `DIVIDER_RATIO` but does not multiply by the 3.3 V ADC reference before comparing with volt thresholds. That is a measurement scaling question, not an ATtiny412 pinout or ADC channel mapping error, so it was not edited as part of this verification.
+This review did not find a pin mapping error. A follow-up correction multiplied the normalized ADC ratio by the regulated 3.3 V reference before dividing by `DIVIDER_RATIO`. The upper divider resistor is now 1.5M ohms, so the nominal PA7 sense voltage remains within the 3.3 V ADC reference across the supercapacitor's full 5.5 V rating.

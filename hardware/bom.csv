@@ -6,7 +6,7 @@ D1,1,BAT54JFILM,STMicroelectronics,BAT54JFILM,Mouser,511-BAT54JFILM,SOD-323,0.11
 LED1,1,red 0603 LED,Lite-On,LTST-C190KRKT,Mouser,859-LTST-C190KRKT,0603,0.12,0.12,low current optical status pulse
 R1,1,2.2k 1 percent,Yageo,RC0603FR-072K2L,Mouser,603-RC0603FR-072K2L,0603,0.02,0.02,"LED current limit, about 0.6 mA pulse at 3.3 V logic"
 "R2,R3",2,4.7k 1 percent,Yageo,RC0603FR-074K7L,Mouser,603-RC0603FR-074K7L,0603,0.02,0.04,I2C pullups for SDA and SCL
-R4,1,1.0M 1 percent,Yageo,RC0603FR-071ML,Mouser,603-RC0603FR-071ML,0603,0.02,0.02,upper capacitor voltage sense divider resistor
+R4,1,1.5M 1 percent,Yageo,RC0603FR-071M5L,DigiKey,311-1.50MHRCT-ND,0603,0.02,0.02,upper capacitor voltage sense divider resistor
 R5,1,2.2M 1 percent,Yageo,RC0603FR-072M2L,Mouser,603-RC0603FR-072M2L,0603,0.02,0.02,lower capacitor voltage sense divider resistor
 C1,1,1.0 F 5.5 V supercapacitor,KEMET,FC0H105ZFTBR44-SS,Newark,78AC5663,SMD radial can 21 mm,6.48,6.48,"main energy store, about 7.5 J usable between 4.5 V and the conservative 2.3 V system cutoff"
 C2,1,100 nF 50 V X7R,Samsung Electro-Mechanics,CL10B104KB8NNNC,Mouser,187-CL10B104KB8NNNC,0603,0.03,0.03,controller and sensor local decoupling

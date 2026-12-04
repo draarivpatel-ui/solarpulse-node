@@ -17,6 +17,183 @@ const pcb = JSON.parse(pcbText);
 const manifest = JSON.parse(readFileSync(join(root, "hardware/manifest.json"), "utf8"));
 const firmware = readFileSync(join(root, "firmware/solarpulse_attiny412.ino"), "utf8");
 
+function pointSegmentDistance(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lengthSquared = dx * dx + dy * dy;
+  const t = lengthSquared === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lengthSquared));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function pointRectDistance(px, py, rect) {
+  const dx = Math.max(Math.abs(px - rect.cx) - rect.widthMm / 2, 0);
+  const dy = Math.max(Math.abs(py - rect.cy) - rect.heightMm / 2, 0);
+  return Math.hypot(dx, dy);
+}
+
+function orientation(ax, ay, bx, by, cx, cy) {
+  return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}
+
+function onSegment(px, py, x1, y1, x2, y2) {
+  const epsilon = 1e-10;
+  return Math.min(x1, x2) - epsilon <= px && px <= Math.max(x1, x2) + epsilon
+    && Math.min(y1, y2) - epsilon <= py && py <= Math.max(y1, y2) + epsilon;
+}
+
+function segmentsIntersect(a, b) {
+  const epsilon = 1e-10;
+  const o1 = orientation(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1);
+  const o2 = orientation(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2);
+  const o3 = orientation(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1);
+  const o4 = orientation(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2);
+  if (((o1 > epsilon && o2 < -epsilon) || (o1 < -epsilon && o2 > epsilon))
+    && ((o3 > epsilon && o4 < -epsilon) || (o3 < -epsilon && o4 > epsilon))) return true;
+  if (Math.abs(o1) <= epsilon && onSegment(b.x1, b.y1, a.x1, a.y1, a.x2, a.y2)) return true;
+  if (Math.abs(o2) <= epsilon && onSegment(b.x2, b.y2, a.x1, a.y1, a.x2, a.y2)) return true;
+  if (Math.abs(o3) <= epsilon && onSegment(a.x1, a.y1, b.x1, b.y1, b.x2, b.y2)) return true;
+  if (Math.abs(o4) <= epsilon && onSegment(a.x2, a.y2, b.x1, b.y1, b.x2, b.y2)) return true;
+  return false;
+}
+
+function segmentSegmentDistance(a, b) {
+  if (segmentsIntersect(a, b)) return 0;
+  return Math.min(
+    pointSegmentDistance(a.x1, a.y1, b.x1, b.y1, b.x2, b.y2),
+    pointSegmentDistance(a.x2, a.y2, b.x1, b.y1, b.x2, b.y2),
+    pointSegmentDistance(b.x1, b.y1, a.x1, a.y1, a.x2, a.y2),
+    pointSegmentDistance(b.x2, b.y2, a.x1, a.y1, a.x2, a.y2),
+  );
+}
+
+function rectCorners(rect) {
+  const hw = rect.widthMm / 2;
+  const hh = rect.heightMm / 2;
+  return [
+    [rect.cx - hw, rect.cy - hh],
+    [rect.cx + hw, rect.cy - hh],
+    [rect.cx + hw, rect.cy + hh],
+    [rect.cx - hw, rect.cy + hh],
+  ];
+}
+
+function rectSegmentDistance(rect, segment) {
+  const corners = rectCorners(rect);
+  if (corners.some(([x, y]) => pointSegmentDistance(x, y, segment.x1, segment.y1, segment.x2, segment.y2) === 0)) return 0;
+  const edges = corners.map((corner, index) => {
+    const next = corners[(index + 1) % corners.length];
+    return { x1: corner[0], y1: corner[1], x2: next[0], y2: next[1] };
+  });
+  if (edges.some((edge) => segmentsIntersect(edge, segment))) return 0;
+  return Math.min(
+    pointRectDistance(segment.x1, segment.y1, rect),
+    pointRectDistance(segment.x2, segment.y2, rect),
+    ...corners.map(([x, y]) => pointSegmentDistance(x, y, segment.x1, segment.y1, segment.x2, segment.y2)),
+  );
+}
+
+function pieceDistance(a, b) {
+  if (a.kind === "rect" && b.kind === "rect") {
+    const dx = Math.max(Math.abs(a.cx - b.cx) - (a.widthMm + b.widthMm) / 2, 0);
+    const dy = Math.max(Math.abs(a.cy - b.cy) - (a.heightMm + b.heightMm) / 2, 0);
+    return Math.hypot(dx, dy);
+  }
+  if (a.kind === "circle" && b.kind === "circle") {
+    return Math.max(0, Math.hypot(a.cx - b.cx, a.cy - b.cy) - a.radiusMm - b.radiusMm);
+  }
+  if (a.kind === "segment" && b.kind === "segment") {
+    return Math.max(0, segmentSegmentDistance(a, b) - a.radiusMm - b.radiusMm);
+  }
+  const circle = a.kind === "circle" ? a : b.kind === "circle" ? b : null;
+  const rect = a.kind === "rect" ? a : b.kind === "rect" ? b : null;
+  const segment = a.kind === "segment" ? a : b.kind === "segment" ? b : null;
+  if (circle && rect) return Math.max(0, pointRectDistance(circle.cx, circle.cy, rect) - circle.radiusMm);
+  if (circle && segment) return Math.max(0, pointSegmentDistance(circle.cx, circle.cy, segment.x1, segment.y1, segment.x2, segment.y2) - circle.radiusMm - segment.radiusMm);
+  if (rect && segment) return Math.max(0, rectSegmentDistance(rect, segment) - segment.radiusMm);
+  throw new Error(`unsupported copper pair ${a.kind}/${b.kind}`);
+}
+
+function copperPieces(layer) {
+  const pieces = [];
+  for (const pad of pcb.pads) {
+    if (pad.layer !== layer && pad.layer !== "BOTH") continue;
+    const base = { id: pad.id, padId: pad.id, net: pad.net };
+    if (pad.shape === "circle") {
+      pieces.push({ ...base, kind: "circle", cx: pad.x, cy: pad.y, radiusMm: Math.max(pad.widthMm, pad.heightMm) / 2 });
+    } else {
+      pieces.push({ ...base, kind: "rect", cx: pad.x, cy: pad.y, widthMm: pad.widthMm, heightMm: pad.heightMm });
+    }
+  }
+  pcb.tracks.forEach((track, trackIndex) => {
+    if (track.layer !== layer) return;
+    for (let index = 0; index < track.points.length - 1; index++) {
+      const [x1, y1] = track.points[index];
+      const [x2, y2] = track.points[index + 1];
+      pieces.push({
+        id: `${track.net} track ${trackIndex}.${index}`,
+        trackIndex,
+        net: track.net,
+        kind: "segment",
+        x1,
+        y1,
+        x2,
+        y2,
+        radiusMm: track.widthMm / 2,
+      });
+    }
+  });
+  for (const via of pcb.vias) {
+    pieces.push({
+      id: `${via.net} via ${via.x},${via.y}`,
+      viaKey: `${via.net}:${via.x}:${via.y}`,
+      net: via.net,
+      kind: "circle",
+      cx: via.x,
+      cy: via.y,
+      radiusMm: via.diameterMm / 2,
+    });
+  }
+  return pieces;
+}
+
+function unionFind(size) {
+  const parent = Array.from({ length: size }, (_, index) => index);
+  const find = (value) => {
+    while (parent[value] !== value) {
+      parent[value] = parent[parent[value]];
+      value = parent[value];
+    }
+    return value;
+  };
+  const union = (a, b) => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent[rb] = ra;
+  };
+  return { find, union };
+}
+
+function netConnectivityComponents(net) {
+  const nodes = [];
+  for (const layer of ["F", "B"]) {
+    for (const piece of copperPieces(layer)) {
+      if (piece.net === net) nodes.push({ ...piece, layer });
+    }
+  }
+  const { find, union } = unionFind(nodes.length);
+  for (let a = 0; a < nodes.length; a++) {
+    for (let b = a + 1; b < nodes.length; b++) {
+      const left = nodes[a];
+      const right = nodes[b];
+      const samePad = left.padId && left.padId === right.padId;
+      const sameVia = left.viaKey && left.viaKey === right.viaKey;
+      const touching = left.layer === right.layer && pieceDistance(left, right) <= 0.011;
+      if (samePad || sameVia || touching) union(a, b);
+    }
+  }
+  return new Set(nodes.filter((node) => node.padId).map((node) => find(nodes.indexOf(node)))).size;
+}
+
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -178,13 +355,13 @@ test("pcb pad count matches generated summary", () => {
 });
 
 test("pcb track count matches generated summary", () => {
-  assert.equal(pcb.tracks.length, 24);
-  assert.equal(pcb.drc.summary.trackCount, 24);
+  assert.equal(pcb.tracks.length, 35);
+  assert.equal(pcb.drc.summary.trackCount, 35);
 });
 
 test("pcb via count matches generated summary", () => {
-  assert.equal(pcb.vias.length, 3);
-  assert.equal(pcb.drc.summary.viaCount, 3);
+  assert.equal(pcb.vias.length, 14);
+  assert.equal(pcb.drc.summary.viaCount, 14);
 });
 
 test("pcb pad ids are unique", () => {
@@ -274,6 +451,31 @@ test("header drills meet annular ring design rule", () => {
   }
 });
 
+
+test("different net copper keeps the minimum clearance on both layers", () => {
+  for (const layer of ["F", "B"]) {
+    const pieces = copperPieces(layer);
+    for (let a = 0; a < pieces.length; a++) {
+      for (let b = a + 1; b < pieces.length; b++) {
+        const left = pieces[a];
+        const right = pieces[b];
+        if (left.net === right.net || left.net === "NC" || right.net === "NC") continue;
+        const distance = pieceDistance(left, right);
+        assert.ok(
+          distance >= pcb.designRules.minClearanceMm - 0.000001,
+          `${layer} ${left.id} (${left.net}) is ${distance.toFixed(3)} mm from ${right.id} (${right.net})`,
+        );
+      }
+    }
+  }
+});
+
+test("every required non ground net is electrically continuous", () => {
+  for (const net of ["SOLAR_IN", "VCAP", "VDD3V3", "SDA", "SCL", "UPDI", "LED_CTRL", "LED_A", "CAP_SENSE"]) {
+    assert.equal(netConnectivityComponents(net), 1, net);
+  }
+});
+
 test("drc status is pass with zero violations", () => {
   assert.equal(pcb.drc.status, "pass");
   assert.deepEqual(pcb.drc.violations, []);
@@ -288,6 +490,12 @@ test("power architecture records panel supercap and logic rail", () => {
   assert.equal(pcb.powerArchitecture.panelPeakWatts, 0.3);
   assert.equal(pcb.powerArchitecture.supercapFarads, 1);
   assert.equal(pcb.powerArchitecture.logicRailVolts, 3.3);
+});
+
+test("capacitor sense divider stays within the adc reference at rated voltage", () => {
+  const senseAtRatedCap = pcb.powerArchitecture.supercapRatedVolts * pcb.powerArchitecture.senseDividerRatio;
+  assert.ok(senseAtRatedCap <= pcb.powerArchitecture.logicRailVolts, `${senseAtRatedCap} V exceeds the ADC reference`);
+  assert.ok(senseAtRatedCap >= 3.2, "divider retains useful measurement range");
 });
 
 test("pcb notes explain sht40 voltage restriction", () => {
@@ -476,10 +684,13 @@ test("drill file defines via and header tools", () => {
   assert.ok(text.includes("T2C0.900"));
 });
 
-test("drill file contains seven header holes and three vias", () => {
+test("drill file contains seven header holes and fourteen vias", () => {
   const text = readFileSync(join(root, "hardware/gerbers/solarpulse-node-drill.drl"), "utf8");
-  const holes = text.split("\n").filter((line) => /^X[0-9.]+Y[0-9.]+$/.test(line));
-  assert.equal(holes.length, 10);
+  const t1Block = text.split(/^T1$/m)[1].split(/^T2$/m)[0];
+  const t2Block = text.split(/^T2$/m)[1];
+  const countHoles = (block) => block.split("\n").filter((line) => /^X[0-9.]+Y[0-9.]+$/.test(line)).length;
+  assert.equal(countHoles(t1Block), 14);
+  assert.equal(countHoles(t2Block), 7);
 });
 
 test("firmware targets attiny412 and uses updi compatible pa pins", () => {
