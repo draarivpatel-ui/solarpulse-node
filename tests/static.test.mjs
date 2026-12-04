@@ -62,6 +62,7 @@ for (const directive of [
 
 
 test("meta csp omits frame ancestors because meta delivery ignores it", () => {
+  assert.ok(!csp().includes("frame-ancestors"));
 });
 
 test("dev server csp keeps frame ancestors in the http header", () => {
