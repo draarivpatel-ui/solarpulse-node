@@ -722,6 +722,7 @@ FIRMWARE = r'''// SolarPulse Node firmware for ATtiny412.
 
 static const uint8_t PIN_LED = PIN_PA3;
 static const uint8_t PIN_CAP_SENSE = PIN_PA7;
+static const float ADC_VREF_V = 3.3f;
 static const float DIVIDER_RATIO = 2.2f / 3.2f;
 static const float VCAP_CAUTION = 4.20f;
 static const float VCAP_GUARD = 3.55f;
@@ -771,7 +772,7 @@ static float readCapVoltage() {
     sum += readCapSenseRaw();
   }
   float ratio = (sum / 4.0f) / 1023.0f;
-  return ratio / DIVIDER_RATIO;
+  return (ratio * ADC_VREF_V) / DIVIDER_RATIO;
 }
 
 static uint16_t adaptiveSleepSeconds(float vcap) {

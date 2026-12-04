@@ -1,5 +1,5 @@
 {
-  "auditDigestSha256": "7f75a64a6655eeec8c5ebded2bd33e89cb7af243b1ba1ba9e2256d28f293d5fe",
+  "auditDigestSha256": "329cac0a764550e191930eb4cffabcbe085a02882cbf2486f37ca91f4aade328",
   "auditSubject": {
     "bomRows": "14",
     "bomTotalUsd": "16.38",
@@ -7,7 +7,7 @@
     "fileCount": "10",
     "generator": "build_pcb.py 1.0.0",
     "hashes": {
-      "firmware/solarpulse_attiny412.ino": "4e3b3e754fd92dd04d4c9a0fe43aa15995a5dd64537ea5bcf0514785869bd6db",
+      "firmware/solarpulse_attiny412.ino": "107a1738a9187abe1a3e6b0021efc30af9fffcca8d629772e4540467e37a45cb",
       "hardware/bom.csv": "a188de0f4bd13991cffab0377931dfa1affe38558cfe3be433949a22a4c6b004",
       "hardware/gerbers/solarpulse-node-B_Cu.gbl": "fd84c59056ac5b7afb63cc96b79dfe12c1c670daca54ed57c2623b54898b8493",
       "hardware/gerbers/solarpulse-node-B_Mask.gtb": "08418dac1ce6f4e32545523209d308e7c2cf37de4e86b4bc5bcc978fd092c860",
@@ -21,7 +21,7 @@
   },
   "deterministic": true,
   "fabricationFiles": {
-    "firmware/solarpulse_attiny412.ino": "4e3b3e754fd92dd04d4c9a0fe43aa15995a5dd64537ea5bcf0514785869bd6db",
+    "firmware/solarpulse_attiny412.ino": "107a1738a9187abe1a3e6b0021efc30af9fffcca8d629772e4540467e37a45cb",
     "hardware/bom.csv": "a188de0f4bd13991cffab0377931dfa1affe38558cfe3be433949a22a4c6b004",
     "hardware/gerbers/solarpulse-node-B_Cu.gbl": "fd84c59056ac5b7afb63cc96b79dfe12c1c670daca54ed57c2623b54898b8493",
     "hardware/gerbers/solarpulse-node-B_Mask.gtb": "08418dac1ce6f4e32545523209d308e7c2cf37de4e86b4bc5bcc978fd092c860",
