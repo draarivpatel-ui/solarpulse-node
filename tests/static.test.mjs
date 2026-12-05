@@ -110,7 +110,9 @@ test("html has no inline style attributes", () => {
 });
 
 test("html has no external http or protocol relative resources", () => {
-  assert.equal(/(?:src|href)=["'](?:https?:)?\/\//.test(html), false);
+  const canonicalLink = '<link rel="canonical" href="https://aariv.xyz/solarpulse-node/" />';
+  assert.ok(html.includes(canonicalLink));
+  assert.equal(/(?:src|href)=["'](?:https?:)?\/\//.test(html.replace(canonicalLink, "")), false);
 });
 
 test("proof card uses aria-live polite", () => {
